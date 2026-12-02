@@ -8,7 +8,7 @@ Website for Somfai Klímatechnika Kft. (air-conditioning contractor, Esztergom, 
 
 There are two independent parts in one repo, deployed together:
 
-1. **Public site** — static `index.html` + `css/style.css` + `js/main.js` (no build step, no framework, no bundler). `contact.php` is the contact-form endpoint: it takes a POST (`name`, `phone`, `subject` required; `email`, `message` optional), sends mail via PHP `mail()` to `info@somfaiklimatechnika.hu` and returns `{"ok": bool}` JSON. SEO files (`robots.txt`, `sitemap.xml`, Open Graph / Schema.org markup in `index.html`) are hand-maintained.
+1. **Public site** — static `index.html` + `css/style.css` + `js/main.js` (no build step, no framework, no bundler). `contact.php` is the contact-form endpoint: it takes a POST (`name`, `phone`, `subject`, `zip`, `privacy` required; `email`, `message` optional; the city is resolved server-side from `zip` via `data/iranyitoszamok.json`, a GeoNames-derived zip→city map also fetched by `js/main.js` to fill the read-only city field), sends mail via PHP `mail()` to `info@somfaiklimatechnika.hu` and returns `{"ok": bool}` JSON. SEO files (`robots.txt`, `sitemap.xml`, Open Graph / Schema.org markup in `index.html`) are hand-maintained.
 2. **Dynamic QR code admin** (`qr-admin/` + `r/`) — plain PHP + MySQL, single-user, session-authenticated, intentionally not linked from the public site. Design spec and plan: `docs/superpowers/specs/2026-05-27-dynamic-qr-generator-design.md` and `docs/superpowers/plans/2026-05-27-dynamic-qr-generator.md`.
 
 ### QR system architecture

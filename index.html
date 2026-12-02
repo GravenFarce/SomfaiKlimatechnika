@@ -134,7 +134,7 @@
         </div>
         <div class="stat-divider" aria-hidden="true"></div>
         <div class="stat">
-          <span class="stat-number">2 év</span>
+          <span class="stat-number">5 év</span>
           <span class="stat-label">Garancia</span>
         </div>
       </div>
@@ -412,6 +412,17 @@
             <label for="email">E-mail cím</label>
             <input type="email" id="email" name="email" placeholder="pl. pelda@email.hu" autocomplete="email" />
             <span class="field-error" id="emailError"></span>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="zip">Irányítószám <span class="required" aria-hidden="true">*</span></label>
+              <input type="text" id="zip" name="zip" placeholder="Pl. 2500" required inputmode="numeric" maxlength="4" autocomplete="postal-code" />
+              <span class="field-error" id="zipError"></span>
+            </div>
+            <div class="form-group">
+              <label for="city">Település</label>
+              <input type="text" id="city" name="city" placeholder="Az irányítószám alapján" readonly tabindex="-1" aria-live="polite" />
+            </div>
           </div>
           <div class="form-group">
             <label for="subject">Miben segíthetünk? <span class="required" aria-hidden="true">*</span></label>

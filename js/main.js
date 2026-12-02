@@ -90,6 +90,40 @@ const submitBtn     = document.getElementById('submitBtn');
 const formSuccess   = document.getElementById('formSuccess');
 const formErrorMsg  = document.getElementById('formErrorMsg');
 
+// Irányítószám → település (data/iranyitoszamok.json)
+const zipInput  = document.getElementById('zip');
+const cityInput = document.getElementById('city');
+let postalCodes = null;
+let postalPromise = null;
+
+function loadPostalCodes() {
+  if (postalCodes) return Promise.resolve(postalCodes);
+  if (!postalPromise) {
+    postalPromise = fetch('data/iranyitoszamok.json')
+      .then(r => r.json())
+      .then(d => (postalCodes = d))
+      .catch(() => { postalPromise = null; return null; });
+  }
+  return postalPromise;
+}
+
+async function resolveZip() {
+  const zip   = zipInput.value;
+  const codes = await loadPostalCodes();
+  if (zipInput.value !== zip) return; // közben módosult
+  cityInput.value = (codes && zip.length === 4 && codes[zip]) || '';
+}
+
+zipInput.addEventListener('input', async () => {
+  zipInput.value = zipInput.value.replace(/\D/g, '').slice(0, 4);
+  await resolveZip();
+  if (zipInput.value.length === 4 || zipInput.classList.contains('invalid')) validateField(zipInput);
+});
+zipInput.addEventListener('blur', async () => {
+  await resolveZip();
+  validateField(zipInput);
+});
+
 // Validáció
 function validateField(input) {
   const errorEl = document.getElementById(input.id + 'Error');
@@ -99,6 +133,8 @@ function validateField(input) {
     if (input.required && !input.checked) message = 'A küldéshez el kell fogadnia az adatkezelési tájékoztatót.';
   } else if (input.required && !input.value.trim()) {
     message = 'Ez a mező kötelező.';
+  } else if (input.id === 'zip' && (input.value.length !== 4 || (postalCodes && !cityInput.value))) {
+    message = 'Adjon meg érvényes, 4 jegyű magyarországi irányítószámot.';
   } else if (input.type === 'email' && input.value && !/.+@.+\..+/.test(input.value)) {
     message = 'Adjon meg érvényes e-mail címet.';
   } else if (input.id === 'phone' && input.value && !/^[\d\s\+\-\/\(\)]{6,20}$/.test(input.value)) {
@@ -131,6 +167,7 @@ form.addEventListener('submit', async (e) => {
   formErrorMsg.classList.remove('show');
 
   // Validálás
+  await resolveZip();
   const fields = [...form.querySelectorAll('input, select, textarea')];
   const valid  = fields.map(f => validateField(f)).every(Boolean);
   if (!valid) return;
